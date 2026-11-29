@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEO Logistics Socket | Model evidence review</title>
+<style>
+:root{color-scheme:light;--ink:#142c27;--muted:#486057;--bg:#f4f5ef;--paper:#fff;--rule:#cbd8ce;--green:#174938;--dark:#173b31;--warm:#f6ebd7;--alert:#845117}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:78rem;margin:auto;padding:clamp(.85rem,4vw,2.75rem)}
+header{background:var(--dark);color:#fff;padding:clamp(1.3rem,5vw,3.2rem)}
+header>div{max-width:73rem;margin:auto}h1,h2,h3{line-height:1.15;overflow-wrap:anywhere}
+h1{font-size:clamp(2.1rem,6vw,4.3rem);letter-spacing:-.045em;margin:.3rem 0 .7rem}h2{font-size:1.45rem;margin:0 0 .85rem}
+h3{font-size:1.12rem;margin:.6rem 0}p{margin:.35rem 0 .65rem}a{color:var(--green)}
+header p{max-width:75ch}.muted{color:var(--muted)}.kicker{color:#cbe6d2}
+.grid{display:grid;grid-template-columns:1.06fr 1fr;gap:1rem}.surface{background:var(--paper);border:1px solid var(--rule);border-radius:.55rem;padding:clamp(.9rem,3vw,1.35rem);margin-bottom:1rem}
+label{font-weight:600}select,input,button,textarea{font:inherit;border:1px solid var(--rule);border-radius:.3rem;padding:.5rem .65rem;background:white;color:var(--ink);max-width:100%}
+select{width:100%}button{cursor:pointer}button.primary{background:var(--green);color:white;border-color:var(--green)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #a15a20;outline-offset:2px}
+.controls{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.4rem 0 .8rem}#budget{width:10rem}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin:.75rem 0}
+dl div{background:#eef4ed;padding:.6rem .75rem;border-radius:.3rem}dt{color:var(--muted)}dd{margin:0;font-weight:700;font-size:1.25rem;overflow-wrap:anywhere}
+.callout{border-inline-start:3px solid var(--alert);padding:.55rem .75rem;background:var(--warm);margin:.85rem 0}.error{color:#8c242d;font-weight:700}
+.table-scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;min-width:55rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--rule);padding:.52rem .58rem;text-align:left;vertical-align:top}
+thead th{font-size:.9rem;background:#edf2ed}.num{text-align:right;white-space:nowrap}.affected{background:#fcf0de}
+button.resource{font-weight:620;text-align:left;padding:.32rem .46rem;background:#f5f8f3}
+.resource-heading{scroll-margin-top:1rem}summary{cursor:pointer;font-weight:650}details+details{margin-top:.72rem}
+code{overflow-wrap:anywhere}input[readonly],textarea{width:100%}textarea{min-height:4.2rem}
+ul{padding-inline-start:1.3rem}li+li{margin-top:.45rem}.status{min-height:1.55rem;margin:.45rem 0}
+.footer-note{margin:0 0 1rem}
+@media(max-width:49rem){.grid{grid-template-columns:1fr;gap:0}}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div>
+<p class="kicker">Fundacja BBS · LEO Logistics Socket · Public review prototype v0.2</p>
+<h1>Can funding close a supply gap?</h1>
+<p>Compare five archived scenarios, inspect nine resource balances and lithium refining, and review the evidence behind each result.</p>
+</div></header>
+<main>
+<noscript><p class="callout">Enable JavaScript to display the archived scenarios, balances and reviewer controls.</p></noscript>
+<div class="grid">
+<section class="surface" aria-labelledby="scenario-heading">
+<h2 id="scenario-heading">Archived scenario</h2>
+<label for="preset">Choose a scenario</label>
+<select id="preset"></select>
+<div aria-live="polite">
+<p id="condition"></p>
+<p id="outcome" class="callout"></p>
+<p id="changed-rows" class="muted"></p>
+<p class="muted"><a href="#source-scenarios">Scenario audit</a> · <span id="case-id"></span></p>
+</div>
+</section>
+<section class="surface" aria-labelledby="budget-heading">
+<h2 id="budget-heading">Test a budget assumption</h2>
+<label for="budget">Available budget (USD billions)</label>
+<div class="controls">
+<input id="budget" type="number" min="0" max="1000" step="0.01" inputmode="decimal" aria-describedby="budget-scope">
+<button id="reset-budget" type="button">Restore archived budget</button>
+</div>
+<p id="budget-scope" class="muted">Changing the budget recalculates the funding balance only. Supply outcomes continue to refer to the selected archived scenario.</p>
+<p id="budget-error" class="error" role="status" hidden>Enter an amount from 0 to 1,000 with up to two decimal places.</p>
+<dl aria-live="polite">
+<div><dt>Available budget</dt><dd id="budget-view"></dd></div>
+<div><dt>Archived capital cost</dt><dd id="cost-view"></dd></div>
+<div><dt id="balance-label">Funding balance</dt><dd id="balance-view"></dd></div>
+</dl>
+</section>
+</div>
+<section class="surface" aria-labelledby="resource-heading">
+<h2 id="resource-heading">Ten resource balances</h2>
+<p id="table-note">These are archived baseline figures. Highlighting identifies resources connected to a named constraint. It does not assign new quantities to other scenarios.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Archived resource balances">
+<table aria-describedby="table-note">
+<thead><tr><th scope="col">Resource</th><th scope="col">Unit</th><th scope="col" class="num">Demand</th><th scope="col" class="num">Initial supply</th><th scope="col" class="num">Initial gap</th><th scope="col" class="num">Capital cost<br>USD billions</th><th scope="col" class="num">Balance after<br>modeled investment</th></tr></thead>
+<tbody id="resource-rows"></tbody>
+</table>
+</div>
+<div id="resource-detail" class="callout" aria-live="polite">
+<h3 id="detail-name" class="resource-heading" tabindex="-1"></h3>
+<p id="detail-period"></p>
+<p id="detail-mapping"></p>
+<a id="detail-source" href="#source-portfolio">Open the archived source reference</a>
+</div>
+</section>
+<section class="surface" aria-labelledby="review-heading">
+<h2 id="review-heading">Human review</h2>
+<p id="review-question"></p>
+<p class="muted">Download your record before changing the scenario, budget or selected resource. Changing the review context clears the draft.</p>
+<label for="review-choice">Your assessment</label>
+<select id="review-choice">
+<option value="">Select an assessment</option>
+<option value="request_evidence">Request supporting evidence</option>
+<option value="leave_open">Leave the question open</option>
+<option value="sufficient_for_discussion">Use for discussion under stated assumptions</option>
+</select>
+<p><label for="review-note">Reason</label><textarea id="review-note" maxlength="1000" placeholder="Record what you checked or which evidence is missing"></textarea></p>
+<button id="export" class="primary" type="button" disabled>Download local review record</button>
+<p id="review-status" role="status" class="status muted">The review record is generated on this device.</p>
+</section>
+<section class="surface" aria-labelledby="source-heading">
+<h2 id="source-heading">Evidence and limits</h2>
+<p>These reports were generated by the LEO Logistics Socket prototype on 15 November 2026. Values describe historical model assumptions and outputs. Funding, prices, capacity and supply have not been independently confirmed for this demonstration.</p>
+<p>The nine-resource portfolio used a 159-record ledger snapshot. The refining and scenario reports used a later 170-record snapshot. The combined baseline follows the archived refining audit. All file hashes below are SHA-256 hashes of the archived files as stored.</p>
+<div id="source-list"></div>
+<details>
+<summary>External source register and coverage</summary>
+<p>The archive lists these external references. This page establishes which internal report supplied each figure. A figure-by-figure match to the underlying publications remains to be verified.</p>
+<ul id="registry"></ul>
+</details>
+</section>
+<p class="footer-note muted">Reviewers decide what the evidence supports. This demonstration has no authority to approve spending or execute an operational action.</p>
+</main>
+<script>
+"use strict";
+const evidence = {"resources": [{"code": "CRUDE_OIL_MT", "label": "Crude oil", "unit": "Million tonnes/year", "archiveUnit": "MT/yr", "demand": 2804.1, "supply": 2199.9, "gap": 604.2, "cost": 211.47, "balance": 0.0, "source": "portfolio"}, {"code": "NATURAL_GAS_BCM", "label": "Natural gas", "unit": "Billion cubic metres/year", "archiveUnit": "BCM/yr", "demand": 2091.1, "supply": 2098.2, "gap": 0.0, "cost": 0.0, "balance": 7.1, "source": "portfolio"}, {"code": "URANIUM_SWU", "label": "Nuclear fuel enrichment services", "unit": "Million SWU/year", "archiveUnit": "MSWU/yr", "demand": 53.0, "supply": 38.4, "gap": 14.6, "cost": 12.41, "balance": 0.0, "source": "portfolio"}, {"code": "WHEAT_MT", "label": "Wheat", "unit": "Million tonnes/year", "archiveUnit": "MT/yr", "demand": 516.4, "supply": 559.6, "gap": 0.0, "cost": 0.0, "balance": 43.2, "source": "portfolio"}, {"code": "FERTILIZERS_MT", "label": "Mineral fertilisers", "unit": "Million tonnes/year", "archiveUnit": "MT/yr", "demand": 138.7, "supply": 139.9, "gap": 0.0, "cost": 0.0, "balance": 1.2, "source": "portfolio"}, {"code": "RARE_EARTHS_KT", "label": "Rare earth elements", "unit": "Thousand tonnes REO/year", "archiveUnit": "kt_REO/yr", "demand": 283.0, "supply": 303.0, "gap": 0.0, "cost": 0.0, "balance": 20.0, "source": "portfolio"}, {"code": "SEMICONDUCTORS_M_WAFERS", "label": "Semiconductors", "unit": "Million wafers/year", "archiveUnit": "M_wafers/yr", "demand": 95.5, "supply": 103.0, "gap": 0.0, "cost": 0.0, "balance": 7.5, "source": "portfolio"}, {"code": "LITHIUM_KT_LCE", "label": "Lithium extraction", "unit": "Thousand tonnes LCE/year", "archiveUnit": "kt_LCE/yr", "demand": 372.0, "supply": 232.0, "gap": 140.0, "cost": 6.3, "balance": 0.0, "source": "portfolio"}, {"code": "REFINED_COPPER_MT", "label": "Refined copper", "unit": "Million tonnes/year", "archiveUnit": "MT/yr", "demand": 12.5, "supply": 10.1, "gap": 2.4, "cost": 27.6, "balance": 0.0, "source": "portfolio"}, {"code": "LITHIUM_REFINING_KT_LCE", "label": "Lithium chemical refining", "unit": "Thousand tonnes LCE/year", "archiveUnit": "kt_LCE/yr", "demand": 372.0, "supply": 175.0, "gap": 197.0, "cost": 6.304, "balance": 0.0, "source": "refining"}], "cases": [{"id": "LEV-01", "label": "Baseline", "condition": "Assumes the full modeled supply and investment arrangements are available.", "result": "No residual supply gap reported in the archived scenario.", "question": "Which supply and capacity assumptions would need independent confirmation?", "budget": 28000, "required": 26408, "affected": []}, {"id": "LEV-02", "label": "Transit capacity constraint", "condition": "Assumes selected transit capacity is unavailable and substitutes are allowed in the model.", "result": "The archived scenario reports an increase in total capital cost and no residual supply gap under its assumptions.", "question": "Which substitute capacities and time windows need verification?", "budget": 28000, "required": 26594, "affected": []}, {"id": "LEV-03", "label": "Feedstock constraint", "condition": "Assumes a reduction in the availability of raw material inputs.", "result": "The archived scenario reports shortfalls of 140 thousand tonnes per year of lithium and 1.8 million tonnes per year of copper feedstock. Its capital cost total is the same as in the baseline.", "question": "What would demonstrate that the missing feedstock can be supplied?", "budget": 28000, "required": 26408, "affected": ["LITHIUM_KT_LCE", "REFINED_COPPER_MT"]}, {"id": "LEV-04", "label": "Energy capacity constraint", "condition": "Assumes a planned expansion of energy supply is unavailable.", "result": "The archived scenario reports a residual crude oil supply gap of 415 million tonnes per year.", "question": "Which supply commitments underpin the capacity assumed in the baseline?", "budget": 28000, "required": 26408, "affected": ["CRUDE_OIL_MT"]}, {"id": "LEV-05", "label": "Financing constraint", "condition": "Assumes a smaller funding pool is available.", "result": "The archived scenario reports a funding shortfall. It does not provide a new resource-by-resource balance.", "question": "What evidence is needed to confirm the amount and timing of available funding?", "budget": 7000, "required": 26408, "affected": []}], "sources": {"portfolio": {"label": "Nine-resource portfolio report", "archivePath": "audit/LEO_PORTFOLIO_V6_9COMMODITIES_20261115T070931Z.json", "sha256": "1dcdfdbc679665e87ed4dc0fd9c60e758fdef40188c0aeea53886f060957da0b", "date": "2026-11-15T07:09:31Z", "ledgerRecordCount": 159, "ledgerHead": "cc05f0842b5be039b686410791b472a9d48e77926ded83f0ea579e0fc45d0059"}, "refining": {"label": "Lithium refining and combined baseline audit", "archivePath": "audit/MIDSTREAM_REFINING_AUDIT_20261115T084521Z.json", "sha256": "bda50615baa4500eca21ea71e69c8f164343f587572fb80858af88f05a868305", "date": "2026-11-15T08:45:21Z", "ledgerRecordCount": 170, "ledgerHead": "d5ac6996ae70267f1d1ed1659db62fd49a8aa203da0bb07d3701005a89e0c605"}, "scenarios": {"label": "Scenario and constraint audit", "archivePath": "audit/PLAYER_LEVERAGE_AUDIT_20261115T090908Z.json", "sha256": "27072ac7a35179ebf8f23b89ba88575fb16bb98f12e24b3b8886d9662508d0f6", "date": "2026-11-15T09:09:08Z", "ledgerRecordCount": 170, "ledgerHead": "d5ac6996ae70267f1d1ed1659db62fd49a8aa203da0bb07d3701005a89e0c605"}, "registry": {"label": "External source register", "archivePath": "data/sources/sources_registry.json", "sha256": "67a5235e45b039f80d46e2864defd2868eedba00c1198aa99398529efbd6d845", "date": null, "ledgerRecordCount": null, "ledgerHead": null}}, "registry": [{"source_id": "SRC-EI-2024", "institution": "Energy Institute (EI)", "document_title": "Statistical Review of World Energy", "reference_year": 2024, "domain": "OIL_AND_NATURAL_GAS_PRODUCTION_CONSUMPTION_TRADE"}, {"source_id": "SRC-IEA-2024", "institution": "International Energy Agency (IEA)", "document_title": "Medium-Term Gas and Oil Market Reports", "reference_year": 2024, "domain": "LNG_CAPACITY_AND_PIPELINE_INFRASTRUCTURE"}, {"source_id": "SRC-WNA-2024", "institution": "World Nuclear Association (WNA)", "document_title": "The Nuclear Fuel Report: Global Scenarios for Demand and Supply Availability", "reference_year": 2024, "domain": "URANIUM_ENRICHMENT_SWU_CAPACITY"}, {"source_id": "SRC-EU-G7-2024", "institution": "European Commission & G7 Finance Ministers", "document_title": "Official Immobilized Russian Sovereign Assets Disclosure", "reference_year": 2024, "domain": "FROZEN_SOVEREIGN_CAPITAL_POOL"}]};
+const byId = (id) => document.getElementById(id);
+const preset = byId("preset");
+const budgetField = byId("budget");
+const reviewChoice = byId("review-choice");
+const reviewNote = byId("review-note");
+const exportButton = byId("export");
+const numbers = new Intl.NumberFormat("en-US", {maximumFractionDigits: 3});
+const dollars = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"});
+let scenario = evidence.cases[0];
+let activeResource = evidence.resources[0];
+
+function node(tag, text = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+function displayMoney(cents) {
+  return dollars.format(cents / 100) + "B";
+}
+function readBudget() {
+  const value = budgetField.value.trim();
+  if (!/^\d+(?:\.\d{1,2})?$/.test(value)) return null;
+  const [whole, fraction = ""] = value.split(".");
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+  return Number.isSafeInteger(cents) && cents <= 100000 ? cents : null;
+}
+function clearReview() {
+  reviewChoice.value = "";
+  reviewNote.value = "";
+  byId("review-status").textContent = "The review record is generated on this device.";
+}
+function renderBudget() {
+  const amount = readBudget();
+  byId("budget-error").hidden = amount !== null;
+  budgetField.setAttribute("aria-invalid", String(amount === null));
+  byId("cost-view").textContent = displayMoney(scenario.required);
+  byId("budget-view").textContent = amount === null ? "—" : displayMoney(amount);
+  const balance = amount === null ? null : amount - scenario.required;
+  byId("balance-view").textContent = balance === null ? "—" : displayMoney(balance);
+  byId("balance-label").textContent = balance === null ? "Funding balance"
+    : balance < 0 ? "Funding shortfall" : balance === 0 ? "Balanced" : "Funding surplus";
+  exportButton.disabled = amount === null || !reviewChoice.value || !reviewNote.value.trim();
+}
+function showResource(resource, focus = false) {
+  activeResource = resource;
+  const source = evidence.sources[resource.source];
+  byId("detail-name").textContent = resource.label + " · " + resource.code;
+  byId("detail-period").textContent = "Baseline record: " + source.archivePath
+    + " · " + source.ledgerRecordCount + " ledger records · archived unit: " + resource.archiveUnit + ".";
+  byId("detail-mapping").textContent = scenario.affected.includes(resource.code)
+    ? "Related to a constraint named in the selected scenario. The table still shows baseline amounts."
+    : "The selected scenario provides no separate resource-level result for this row.";
+  byId("detail-source").href = "#source-" + resource.source;
+  if (focus) byId("detail-name").focus();
+}
+function renderResources() {
+  const table = byId("resource-rows");
+  table.replaceChildren();
+  for (const resource of evidence.resources) {
+    const row = node("tr");
+    if (scenario.affected.includes(resource.code)) row.className = "affected";
+    const title = node("th");
+    title.scope = "row";
+    const button = node("button", resource.label);
+    button.className = "resource";
+    button.type = "button";
+    button.addEventListener("click", () => {
+      if (activeResource.code !== resource.code) clearReview();
+      showResource(resource, true);
+      renderBudget();
+    });
+    title.append(button);
+    const unit = node("td", resource.unit);
+    row.append(title, unit);
+    for (const value of [resource.demand, resource.supply, resource.gap, resource.cost, resource.balance]) {
+      const cell = node("td", numbers.format(value));
+      cell.className = "num";
+      row.append(cell);
+    }
+    table.append(row);
+  }
+}
+function renderScenario(next) {
+  scenario = next;
+  budgetField.value = (scenario.budget / 100).toFixed(2);
+  byId("condition").textContent = scenario.condition;
+  byId("outcome").textContent = scenario.result;
+  byId("case-id").textContent = scenario.id;
+  const matching = evidence.resources.filter((resource) => scenario.affected.includes(resource.code));
+  byId("changed-rows").textContent = matching.length
+    ? "Rows related to the named constraint: " + matching.map((resource) => resource.label).join(", ") + "."
+    : "The archived scenario does not specify a resource-level exception to highlight.";
+  byId("review-question").textContent = scenario.question;
+  clearReview();
+  renderResources();
+  showResource(matching[0] ?? evidence.resources[0]);
+  renderBudget();
+}
+function renderSources() {
+  for (const [key, source] of Object.entries(evidence.sources)) {
+    const detail = node("details");
+    detail.id = "source-" + key;
+    detail.append(node("summary", source.label));
+    const path = node("p");
+    path.append(node("code", source.archivePath));
+    const digest = node("p", "Archived file SHA-256 ");
+    digest.append(node("code", source.sha256));
+    detail.append(path, digest);
+    if (source.date) {
+      detail.append(node("p", "Generated " + source.date + " · Ledger records: " + source.ledgerRecordCount));
+      const head = node("p", "Ledger head ");
+      head.append(node("code", source.ledgerHead));
+      detail.append(head);
+    }
+    byId("source-list").append(detail);
+  }
+  for (const item of evidence.registry) {
+    byId("registry").append(node("li", item.source_id + " · " + item.institution
+      + " · " + item.document_title + " (" + item.reference_year + ")"));
+  }
+}
+function reviewRecord(amount) {
+  return {
+    version: "0.2",
+    review_scope: "archived_scenario_and_illustrative_funding_calculation",
+    reviewed_at: new Date().toISOString(),
+    scenario: scenario.id,
+    scenario_result: scenario.result,
+    archived_budget_usd_bn: scenario.budget / 100,
+    reviewed_budget_usd_bn: amount / 100,
+    archived_capital_cost_usd_bn: scenario.required / 100,
+    calculated_funding_balance_usd_bn: (amount - scenario.required) / 100,
+    selected_baseline_resource: activeResource.code,
+    reviewer_assessment: reviewChoice.value,
+    reviewer_reason: reviewNote.value.trim(),
+    sources: evidence.sources,
+    supply_model_recomputed: false,
+    operational_authorization: false
+  };
+}
+for (const item of evidence.cases) {
+  const option = node("option", item.label);
+  option.value = item.id;
+  preset.append(option);
+}
+preset.value = scenario.id;
+preset.addEventListener("change", () => {
+  const next = evidence.cases.find((item) => item.id === preset.value);
+  if (next) renderScenario(next);
+});
+budgetField.addEventListener("input", () => {
+  clearReview();
+  renderBudget();
+});
+byId("reset-budget").addEventListener("click", () => {
+  budgetField.value = (scenario.budget / 100).toFixed(2);
+  clearReview();
+  renderBudget();
+});
+reviewChoice.addEventListener("change", renderBudget);
+reviewNote.addEventListener("input", renderBudget);
+exportButton.addEventListener("click", () => {
+  const amount = readBudget();
+  if (amount === null || !reviewChoice.value || !reviewNote.value.trim()) return;
+  const data = JSON.stringify(reviewRecord(amount), null, 2);
+  const url = URL.createObjectURL(new Blob([data], {type: "application/json"}));
+  const link = node("a");
+  link.href = url;
+  link.download = "leo-logistics-review-" + scenario.id + ".json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  byId("review-status").textContent = "Review download requested for " + scenario.id + ".";
+});
+renderSources();
+byId("detail-source").addEventListener("click", () => {
+  byId("source-" + activeResource.source).open = true;
+});
+renderScenario(scenario);
+</script>
+</body>
+</html>
