@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEO в освіті — огляд студентського проєкту</title>
+<style>
+:root{color-scheme:light;--bg:#f5f4ef;--ink:#172923;--soft:#496057;--accent:#155846;--line:#d2ded7;--paper:#fff;--hint:#e7f0ea}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:58rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+h1,h2,h3{line-height:1.15}h1{font-size:clamp(2rem,6vw,3.4rem);margin:.4rem 0 .8rem}h2{font-size:1.35rem;margin:0 0 .8rem}h3{font-size:1.1rem;margin:0 0 .4rem}
+header{padding:1.2rem 0}.subtle{color:var(--soft)}p{margin:.45rem 0}
+.layout{display:grid;grid-template-columns:1fr 1.45fr;gap:1rem;align-items:start}
+section{background:var(--paper);border:1px solid var(--line);border-radius:.7rem;padding:1.15rem}
+.history{margin-top:1rem}dl{margin:.35rem 0}dt{color:var(--soft)}dd{margin:0 0 .65rem;font-weight:650}
+.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+button{background:var(--accent);color:white;border:0;border-radius:.4rem;padding:.65rem .85rem;font:inherit;cursor:pointer}
+button.secondary{background:var(--hint);color:var(--accent)}button:focus-visible{outline:3px solid #9b5018;outline-offset:3px}
+ol{padding-left:1.35rem;margin:.4rem 0}li+li{margin-top:.25rem}
+#state{font-weight:700;color:var(--accent)}#detail{margin:.7rem 0}a{color:var(--accent)}
+@media(max-width:42rem){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="subtle">LEO · Освітній прототип v0.1</p>
+<h1>Чи можна відтворити результат студентського проєкту?</h1>
+<p>Студент здав графік із середнім значенням 10. Ви переглядаєте передані дані й вирішуєте, чи достатньо їх для повторення розрахунку.</p>
+<p class="subtle">Синтетичні дані. Модельну відповідь підготовлено заздалегідь. Історія огляду зберігається у відкритій вкладці до її закриття або оновлення.</p>
+</header>
+<div class="layout">
+<section aria-labelledby="evidence-heading">
+<h2 id="evidence-heading">Матеріали проєкту</h2>
+<dl>
+<dt>Пакет</dt><dd id="package">v1</dd>
+<dt>Рядки таблиці</dt><dd id="values">6, 8, 10, 12</dd>
+<dt>Середнє на графіку</dt><dd id="reported">10</dd>
+<dt>Документований фільтр</dt><dd id="filter">Запис відсутній</dd>
+</dl>
+</section>
+<section aria-labelledby="process-heading">
+<h2 id="process-heading">Огляд у LEO</h2>
+<div aria-live="polite" aria-atomic="true">
+<p id="state">Пакет готовий до перевірки</p>
+<p id="detail">Почніть із розрахунку за матеріалами, переданими в пакеті v1.</p>
+</div>
+<div class="actions">
+<button id="advance" type="button">Перевірити пакет v1</button>
+<button id="defer" class="secondary" type="button" hidden>Залишити питання відкритим</button>
+</div>
+<noscript><p>Для інтерактивного проходу потрібен JavaScript.</p></noscript>
+</section>
+</div>
+<section class="history" aria-labelledby="history-heading">
+<h2 id="history-heading">Історія огляду</h2>
+<ol id="log"></ol>
+</section>
+</main>
+<script>
+"use strict";
+
+const values = Object.freeze([6, 8, 10, 12]);
+const original = Object.freeze({ version: "v1", values, reported: 10, documentedMinimum: null });
+const revised = Object.freeze({ version: "v2", values, reported: 10, documentedMinimum: 8 });
+const candidateMinimum = 8;
+let current = original;
+let stage = "start";
+
+const byId = (id) => document.getElementById(id);
+const advanceButton = byId("advance");
+const deferButton = byId("defer");
+
+function calculateMean(input, minimum) {
+  const selected = minimum === null ? input : input.filter((value) => value >= minimum);
+  return selected.reduce((sum, value) => sum + value, 0) / selected.length;
+}
+
+function show(next, title, detail, action, canDefer = false) {
+  stage = next;
+  byId("state").textContent = title;
+  byId("detail").textContent = detail;
+  advanceButton.hidden = action === "";
+  advanceButton.textContent = action;
+  deferButton.hidden = !canDefer;
+  if (action === "") {
+    byId("state").tabIndex = -1;
+    byId("state").focus();
+  }
+}
+
+function record(message) {
+  const row = document.createElement("li");
+  row.textContent = message;
+  byId("log").appendChild(row);
+}
+
+function renderPackage() {
+  byId("package").textContent = current.version;
+  byId("values").textContent = current.values.join(", ");
+  byId("reported").textContent = current.reported;
+  byId("filter").textContent = current.documentedMinimum === null
+    ? "Запис відсутній"
+    : "Включати значення від " + current.documentedMinimum;
+}
+
+advanceButton.addEventListener("click", () => {
+  switch (stage) {
+    case "start": {
+      const actual = calculateMean(current.values, current.documentedMinimum);
+      record("v1. Середнє всієї таблиці: " + actual + ". Середнє на графіку: " + current.reported + ".");
+      show("mismatch", "Детермінована перевірка: є розбіжність",
+        "За всіма рядками середнє дорівнює " + actual + ". У пакеті v1 бракує опису розрахунку графіка.",
+        "Переглянути гіпотезу моделі");
+      break;
+    }
+    case "mismatch":
+      record("v1. Підготовлена модельна гіпотеза: включено лише значення від 8.");
+      show("hypothesis", "Стохастичний пошук: приклад відповіді моделі",
+        "Можливо, для графіка використали лише значення від 8. Це гіпотеза про розрахунок.",
+        "Звірити гіпотезу з матеріалами");
+      break;
+    case "hypothesis": {
+      const hypothetical = calculateMean(current.values, candidateMinimum);
+      const matchesChart = hypothetical === current.reported;
+      const documented = current.documentedMinimum === candidateMinimum;
+      const arithmeticResult = matchesChart ? "Арифметика сходиться." : "Арифметика не сходиться.";
+      const evidenceResult = documented ? "Правило є у пакеті." : "У пакеті немає запису про цей фільтр.";
+      record("v1. Середнє за гіпотезою: " + hypothetical + ". " + evidenceResult);
+      show("review", "Повернення до детермінованої перевірки",
+        arithmeticResult + " " + evidenceResult + " Викладач визначає, як продовжити огляд.",
+        "Запросити опис розрахунку", true);
+      break;
+    }
+    case "review":
+      record("v1. Рішення викладача: запросити документований крок розрахунку.");
+      show("requested", "Людський огляд: потрібне доповнення",
+        "Запит збережено в історії. Тепер можна відкрити синтетичну версію v2 з описом фільтра.",
+        "Відкрити пакет v2");
+      break;
+    case "requested":
+      current = revised;
+      renderPackage();
+      record("v2. Відкрито новий пакет з описом фільтра. Історія v1 доступна нижче.");
+      show("revised", "Отримано нову версію матеріалів",
+        "У v2 зафіксовано крок фільтрації. Тепер його можна повторити на переданих числах.",
+        "Повторити розрахунок");
+      break;
+    case "revised": {
+      const actual = calculateMean(current.values, current.documentedMinimum);
+      const matchesChart = actual === current.reported;
+      record("v2. Розраховане середнє: " + actual + ". Середнє на графіку: " + current.reported + ".");
+      show(matchesChart ? "confirmation" : "review", "Результат повторного розрахунку",
+        "За задокументованим правилом отримано " + actual + ". Викладач фіксує оцінку v2.",
+        matchesChart ? "Підтвердити відтворення v2" : "Запросити опис розрахунку", true);
+      break;
+    }
+    case "confirmation":
+      record("v2. Рішення викладача: результат відтворено за матеріалами v2.");
+      show("finished", "Огляд завершено", "Історія показує підстави оцінки обох версій пакета.", "");
+      break;
+  }
+});
+
+deferButton.addEventListener("click", () => {
+  if (stage !== "review" && stage !== "confirmation") return;
+  record(current.version + ". Рішення викладача: залишити питання відкритим.");
+  show("finished", "Питання залишено відкритим", "Рішення й матеріали цього огляду доступні в історії.", "");
+});
+
+renderPackage();
+</script>
+</body>
+</html>
