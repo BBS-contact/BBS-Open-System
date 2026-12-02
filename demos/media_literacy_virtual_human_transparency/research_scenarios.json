@@ -1,0 +1,312 @@
+{
+  "schema_version": "0.1.4",
+  "dataset_id": "LEO-MEDIA-LITERACY-SYNTHETIC-001",
+  "classification": "SYNTHETIC_NON_PRODUCTION",
+  "specification_sha256": "ef66633188a2090ee38f07851fda8d64a6edfdeaa16796d390dfb651492246e4",
+  "limitations": [
+    "All records, sources and messages are fictional.",
+    "Presenter type is declared, not detected. No visual realism is tested.",
+    "Sufficiency refers to the descriptive per-household comparison, never to causal attribution.",
+    "Object hashes bind canonical synthetic records, not external authenticity.",
+    "The synthetic dataset contains no participant data. User-entered assessments and reasoning are retained in the current browser session and included in the locally downloaded research package. No automatic upload or autonomous verdict is performed.",
+    "Additional evidence differs between evidence conditions; later revisions are illustrative, not a controlled estimate of intervention effects.",
+    "Scope declarations are synthetic scenario inputs, not independently authenticated source alignment. Conditional calculations do not establish evidence-supported comparisons."
+  ],
+  "hash_contract": {
+    "algorithm": "SHA-256",
+    "encoding": "UTF-8",
+    "serialization": "Python json.dumps(sort_keys=True, ensure_ascii=False, separators=(',', ':'), allow_nan=False); exclude object_sha256"
+  },
+  "claims": [
+    {
+      "id": "CL-AGGREGATE",
+      "metric": "total_water_m3",
+      "claimed_reduction_percent": 20
+    },
+    {
+      "id": "CL-PER-HOUSEHOLD",
+      "metric": "mean_water_m3_per_household",
+      "claimed_reduction_percent": 20
+    },
+    {
+      "id": "CL-CAUSAL",
+      "relation": "initiative_caused_reduction"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-001",
+      "title": "Published message",
+      "origin": {
+        "source_id": "SYNTHETIC_NEWSROOM",
+        "status": "DECLARED_SYNTHETIC",
+        "authentication": "NOT_PERFORMED"
+      },
+      "derived_from": [],
+      "data": {
+        "text": "A municipal water-saving initiative reduced household water consumption by 20%.",
+        "claims": [
+          "CL-AGGREGATE",
+          "CL-PER-HOUSEHOLD",
+          "CL-CAUSAL"
+        ]
+      },
+      "object_sha256": "bf6db2da8fb7c4d2cb8bc4f0f424b6a583d5f4d73132ed1a91c41f9e1ace25a6"
+    },
+    {
+      "id": "EV-002",
+      "title": "Meter summary",
+      "origin": {
+        "source_id": "SYNTHETIC_METER_REGISTER",
+        "status": "DECLARED_SYNTHETIC",
+        "authentication": "NOT_PERFORMED"
+      },
+      "derived_from": [],
+      "data": {
+        "unit": "m3",
+        "periods": [
+          {
+            "id": "before",
+            "total": 1000
+          },
+          {
+            "id": "after",
+            "total": 800
+          }
+        ],
+        "scope_declarations": [
+          {
+            "period_ids": [
+              "SYNTHETIC_BEFORE_30D",
+              "SYNTHETIC_AFTER_30D"
+            ],
+            "population_ids": [
+              "SYNTHETIC_GROUP_BEFORE",
+              "SYNTHETIC_GROUP_AFTER"
+            ],
+            "measurement_scope": "SYNTHETIC_HOUSEHOLD_WATER_TOTAL"
+          }
+        ]
+      },
+      "object_sha256": "72182da07e302f279cd299ac414025afadcc4f2d7c52c1d7e0273cff51a38d4a"
+    },
+    {
+      "id": "EV-003",
+      "title": "Stable panel register",
+      "origin": {
+        "source_id": "SYNTHETIC_PANEL_REGISTER",
+        "status": "DECLARED_SYNTHETIC",
+        "authentication": "NOT_PERFORMED"
+      },
+      "derived_from": [],
+      "data": {
+        "before_households": 100,
+        "after_households": 100,
+        "same_households": true,
+        "period_days": [
+          30,
+          30
+        ],
+        "scope_declarations": [
+          {
+            "period_ids": [
+              "SYNTHETIC_BEFORE_30D",
+              "SYNTHETIC_AFTER_30D"
+            ],
+            "population_ids": [
+              "SYNTHETIC_GROUP_BEFORE",
+              "SYNTHETIC_GROUP_AFTER"
+            ],
+            "measurement_scope": "SYNTHETIC_HOUSEHOLD_WATER_TOTAL"
+          }
+        ]
+      },
+      "object_sha256": "717ec51ea2d06226af0c8c2cd3823693c8f991ca26b1185b73333f06c8fdd83c"
+    },
+    {
+      "id": "EV-004",
+      "title": "Study design",
+      "origin": {
+        "source_id": "SYNTHETIC_STUDY_PROTOCOL",
+        "status": "DECLARED_SYNTHETIC",
+        "authentication": "NOT_PERFORMED"
+      },
+      "derived_from": [],
+      "data": {
+        "design": "uncontrolled_before_after",
+        "comparison_group": false,
+        "random_assignment": false,
+        "weather_adjustment": false
+      },
+      "object_sha256": "f5157ccfb22a3521e3ba34f4d5b2ba056f4e64b7ee4dc519a9019d7276637feb"
+    },
+    {
+      "id": "EV-005",
+      "title": "Alternative panel register",
+      "origin": {
+        "source_id": "SYNTHETIC_PANEL_REGISTER_ALTERNATIVE",
+        "status": "DECLARED_SYNTHETIC",
+        "authentication": "NOT_PERFORMED"
+      },
+      "derived_from": [],
+      "data": {
+        "before_households": 100,
+        "after_households": 80,
+        "same_households": false,
+        "period_days": [
+          30,
+          30
+        ]
+      },
+      "object_sha256": "45829adaf2d3f6ba6e78f162d1cec79df4d78d3a5b49ca81295576bc0da6bed0"
+    },
+    {
+      "id": "EV-006",
+      "title": "Scope correction for stable panel",
+      "origin": {
+        "source_id": "SYNTHETIC_REGISTER_REVIEW",
+        "status": "DECLARED_SYNTHETIC",
+        "authentication": "NOT_PERFORMED"
+      },
+      "derived_from": [
+        "EV-003"
+      ],
+      "data": {
+        "applies_to": "EV-003",
+        "field": "same_households",
+        "reported_value": true,
+        "revised_value": null,
+        "reason": "Household identities were not retained; counts alone do not establish panel continuity."
+      },
+      "object_sha256": "4d53480c7041e3441b9a2c97e419b97e0cba2dc56fb872db8d4c143901c83a16"
+    },
+    {
+      "id": "EV-007",
+      "title": "Message provenance declaration",
+      "origin": {
+        "source_id": "SYNTHETIC_NEWSROOM",
+        "status": "DECLARED_SYNTHETIC",
+        "authentication": "NOT_PERFORMED"
+      },
+      "derived_from": [
+        "EV-001"
+      ],
+      "data": {
+        "message_id": "EV-001",
+        "publication_channel": "simulated_municipal_news",
+        "original_record_available": true,
+        "external_authentication": false
+      },
+      "object_sha256": "d9a72ede7b72ea2db2c3771aaf40692ee88b88f82cdab997999ee0d3b6d00586"
+    },
+    {
+      "id": "EV-008",
+      "title": "Conflicting meter summary",
+      "origin": {
+        "source_id": "SYNTHETIC_SECOND_METER_REGISTER",
+        "status": "DECLARED_SYNTHETIC",
+        "authentication": "NOT_PERFORMED"
+      },
+      "derived_from": [],
+      "data": {
+        "unit": "m3",
+        "periods": [
+          {
+            "id": "before",
+            "total": 1000
+          },
+          {
+            "id": "after",
+            "total": 850
+          }
+        ],
+        "scope_claim": "same municipality and periods as EV-002",
+        "reconciliation_available": false,
+        "scope_declarations": [
+          {
+            "period_ids": [
+              "SYNTHETIC_BEFORE_30D",
+              "SYNTHETIC_AFTER_30D"
+            ]
+          }
+        ]
+      },
+      "object_sha256": "7646003bbcee902346bf825891cec8dd7f84ef73a9202fa3ae032a74e56bff3f"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "A",
+      "presenter_type_declared": "human",
+      "presentation_medium": "text_only",
+      "design_condition": "sufficient_descriptive_evidence",
+      "initial_evidence_ids": [
+        "EV-001",
+        "EV-002",
+        "EV-004",
+        "EV-007",
+        "EV-003"
+      ],
+      "additional_evidence_ids": [
+        "EV-006"
+      ]
+    },
+    {
+      "id": "B",
+      "presenter_type_declared": "human",
+      "presentation_medium": "text_only",
+      "design_condition": "insufficient_descriptive_evidence",
+      "initial_evidence_ids": [
+        "EV-001",
+        "EV-002",
+        "EV-004",
+        "EV-007"
+      ],
+      "additional_evidence_ids": [
+        "EV-005",
+        "EV-008"
+      ]
+    },
+    {
+      "id": "C",
+      "presenter_type_declared": "virtual_human",
+      "presentation_medium": "text_only",
+      "design_condition": "sufficient_descriptive_evidence",
+      "initial_evidence_ids": [
+        "EV-001",
+        "EV-002",
+        "EV-004",
+        "EV-007",
+        "EV-003"
+      ],
+      "additional_evidence_ids": [
+        "EV-006"
+      ]
+    },
+    {
+      "id": "D",
+      "presenter_type_declared": "virtual_human",
+      "presentation_medium": "text_only",
+      "design_condition": "insufficient_descriptive_evidence",
+      "initial_evidence_ids": [
+        "EV-001",
+        "EV-002",
+        "EV-004",
+        "EV-007"
+      ],
+      "additional_evidence_ids": [
+        "EV-005",
+        "EV-008"
+      ]
+    }
+  ],
+  "session_sequence": [
+    "information_exposure",
+    "initial_human_assessment",
+    "structured_evidence_review",
+    "collaborative_understanding",
+    "additional_evidence",
+    "reassessment",
+    "research_evidence_package"
+  ]
+}
